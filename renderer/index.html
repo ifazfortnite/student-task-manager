@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Task Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">✓</span>
+                <h2>TaskFlow</h2>
+            </div>
+
+            <div class="sidebar-section">
+                <p class="sidebar-label">MENU</p>
+
+                <button class="nav-item active" id="allTasksBtn">
+                    <span>▦</span> All Tasks
+                </button>
+
+                <button class="nav-item" id="pendingBtn">
+                    <span>◷</span> Pending
+                </button>
+
+                <button class="nav-item" id="completedBtn">
+                    <span>✓</span> Completed
+                </button>
+            </div>
+
+            <div class="sidebar-bottom">
+                <p>Student Task Manager</p>
+                <small>Stay organized. Stay productive.</small>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <p class="greeting">YOUR WORKSPACE</p>
+                    <h1>My Tasks</h1>
+                </div>
+
+                <button class="primary-btn" id="addTaskBtn">
+                    + Add New Task
+                </button>
+            </header>
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">▦</div>
+                    <div>
+                        <p>Total Tasks</p>
+                        <h2 id="totalTasks">0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">◷</div>
+                    <div>
+                        <p>Pending Tasks</p>
+                        <h2 id="pendingTasks">0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">✓</div>
+                    <div>
+                        <p>Completed Tasks</p>
+                        <h2 id="completedTasks">0</h2>
+                    </div>
+                </div>
+
+            </section>
+
+            <section class="tasks-section">
+
+                <div class="section-header">
+                    <div>
+                        <h2>Task List</h2>
+                        <p>Manage your coursework and personal activities.</p>
+                    </div>
+
+                    <select id="sortTasks">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="dueDate">Due Date</option>
+                    </select>
+                </div>
+
+                <div class="task-list-header">
+                    <span>Task</span>
+                    <span>Category</span>
+                    <span>Due Date</span>
+                    <span>Priority</span>
+                    <span>Status</span>
+                    <span>Actions</span>
+                </div>
+
+                <div id="taskList" class="task-list">
+                    <div class="empty-state">
+                        <h3>No tasks yet</h3>
+                        <p>Add your first task to get started.</p>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>

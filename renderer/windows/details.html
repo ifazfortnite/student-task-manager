@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Details</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            padding: 30px;
+            color: #202235;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .detail {
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail:last-of-type {
+            border-bottom: none;
+        }
+
+        .detail label {
+            display: block;
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+
+        .detail p {
+            font-size: 15px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .priority, .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .High {
+            background: #ffe5e5;
+            color: #dc4b4b;
+        }
+
+        .Medium {
+            background: #fff1dc;
+            color: #d68a21;
+        }
+
+        .Low {
+            background: #e2f6e9;
+            color: #26965a;
+        }
+
+        .Completed {
+            background: #e2f6e9;
+            color: #26965a;
+        }
+
+        .Pending {
+            background: #fff1dc;
+            color: #d68a21;
+        }
+
+        .close-btn {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 7px;
+            background: #7161df;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-btn:hover {
+            background: #5e4fca;
+        }
+
+        .error {
+            color: #dc4b4b;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Task Details</h2>
+        <p class="subtitle">Complete information about your task.</p>
+
+        <div id="taskDetails">
+            <p>Loading task information...</p>
+        </div>
+
+        <button class="close-btn" onclick="window.close()">
+            Close
+        </button>
+
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const taskId = params.get('id');
+
+        const taskDetails = document.getElementById('taskDetails');
+
+        async function loadDetails() {
+            try {
+                const task = await window.taskAPI.getTask(taskId);
+
+                if (!task) {
+                    taskDetails.innerHTML =
+                        '<p class="error">Task not found.</p>';
+                    return;
+                }
+
+                taskDetails.innerHTML = `
+                    <div class="detail">
+                        <label>Task ID</label>
+                        <p>${escapeHTML(task.id)}</p>
+                    </div>
+
+                    <div class="detail">
+                        <label>Title</label>
+                        <p>${escapeHTML(task.title)}</p>
+                    </div>
+
+                    <div class="detail">
+                        <label>Description</label>
+                        <p>${escapeHTML(task.description || 'No description')}</p>
+                    </div>
+
+                    <div class="detail">
+                        <label>Course / Category</label>
+                        <p>${escapeHTML(task.category || 'General')}</p>
+                    </div>
+
+                    <div class="detail">
+                        <label>Due Date</label>
+                        <p>${escapeHTML(task.dueDate)}</p>
+                    </div>
+
+                    <div class="detail">
+                        <label>Priority</label>
+                        <p>
+                            <span class="priority ${task.priority}">
+                                ${escapeHTML(task.priority)}
+                            </span>
+                        </p>
+                    </div>
+
+                    <div class="detail">
+                        <label>Status</label>
+                        <p>
+                            <span class="status ${task.status}">
+                                ${escapeHTML(task.status)}
+                            </span>
+                        </p>
+                    </div>
+
+                    <div class="detail">
+                        <label>Created At</label>
+                        <p>${new Date(task.createdAt).toLocaleString()}</p>
+                    </div>
+                `;
+
+            } catch (error) {
+                taskDetails.innerHTML =
+                    `<p class="error">${escapeHTML(error.message)}</p>`;
+            }
+        }
+
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, character => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            })[character]);
+        }
+
+        loadDetails();
+    </script>
+
+</body>
+</html>

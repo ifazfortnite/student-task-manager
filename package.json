@@ -1,0 +1,16 @@
+
+{
+  "name": "student-task-manager",
+  "version": "1.0.0",
+  "description": "Student Task and Reminder Manager",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^45.6.1"
+  }
+}

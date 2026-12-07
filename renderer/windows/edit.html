@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Task</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            padding: 30px;
+            color: #202235;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .save-btn {
+            background: #7161df;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #eee;
+            color: #444;
+        }
+
+        .error {
+            color: #dc4b4b;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Edit Task</h2>
+        <p class="subtitle">Update your task information.</p>
+
+        <form id="editForm">
+
+            <div class="form-group">
+                <label for="title">Task Title *</label>
+                <input type="text" id="title" required>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Course / Category</label>
+                <input type="text" id="category">
+            </div>
+
+            <div class="form-group">
+                <label for="dueDate">Due Date *</label>
+                <input type="date" id="dueDate" required>
+            </div>
+
+            <div class="form-group">
+                <label for="priority">Priority</label>
+                <select id="priority">
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                </select>
+            </div>
+
+            <p id="errorMessage" class="error"></p>
+
+            <div class="buttons">
+                <button type="button" class="cancel-btn" id="cancelBtn">
+                    Cancel
+                </button>
+
+                <button type="submit" class="save-btn">
+                    Update Task
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const taskId = params.get('id');
+
+        const form = document.getElementById('editForm');
+        const errorMessage = document.getElementById('errorMessage');
+
+        async function loadTask() {
+            try {
+                const task = await window.taskAPI.getTask(taskId);
+
+                if (!task) {
+                    errorMessage.textContent = 'Task not found.';
+                    form.querySelector('[type="submit"]').disabled = true;
+                    return;
+                }
+
+                document.getElementById('title').value = task.title;
+                document.getElementById('description').value = task.description || '';
+                document.getElementById('category').value = task.category || '';
+                document.getElementById('dueDate').value = task.dueDate;
+                document.getElementById('priority').value = task.priority;
+
+            } catch (error) {
+                errorMessage.textContent = error.message;
+            }
+        }
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const updatedTask = {
+                title: document.getElementById('title').value.trim(),
+                description: document.getElementById('description').value.trim(),
+                category: document.getElementById('category').value.trim(),
+                dueDate: document.getElementById('dueDate').value,
+                priority: document.getElementById('priority').value
+            };
+
+            if (!updatedTask.title || !updatedTask.dueDate) {
+                errorMessage.textContent =
+                    'Title and due date are required.';
+                return;
+            }
+
+            try {
+                await window.taskAPI.updateTask(taskId, updatedTask);
+                window.close();
+
+            } catch (error) {
+                errorMessage.textContent = error.message;
+            }
+        });
+
+        document.getElementById('cancelBtn').addEventListener('click', () => {
+            window.close();
+        });
+
+        loadTask();
+    </script>
+
+</body>
+</html>

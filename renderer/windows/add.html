@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Task</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            padding: 30px;
+            color: #202235;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #7161df;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .save-btn {
+            background: #7161df;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #eee;
+            color: #444;
+        }
+
+        .save-btn:hover {
+            background: #5e4fca;
+        }
+
+        .error {
+            color: #dc4b4b;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Add New Task</h2>
+        <p class="subtitle">Enter your task information below.</p>
+
+        <form id="taskForm">
+
+            <div class="form-group">
+                <label for="title">Task Title *</label>
+                <input
+                    type="text"
+                    id="title"
+                    placeholder="Enter task title"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea
+                    id="description"
+                    placeholder="Enter task description"
+                ></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Course / Category</label>
+                <input
+                    type="text"
+                    id="category"
+                    placeholder="e.g. Operating Systems"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="dueDate">Due Date *</label>
+                <input type="date" id="dueDate" required>
+            </div>
+
+            <div class="form-group">
+                <label for="priority">Priority</label>
+                <select id="priority">
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                </select>
+            </div>
+
+            <p id="errorMessage" class="error"></p>
+
+            <div class="buttons">
+                <button type="button" class="cancel-btn"
+                    id="cancelBtn">
+                    Cancel
+                </button>
+
+                <button type="submit" class="save-btn">
+                    Save Task
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <script>
+        const form = document.getElementById('taskForm');
+        const errorMessage = document.getElementById('errorMessage');
+        const dueDate = document.getElementById('dueDate');
+
+        dueDate.min = new Date().toLocaleDateString('en-CA');
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const task = {
+                title: document.getElementById('title').value.trim(),
+                description: document.getElementById('description').value.trim(),
+                category: document.getElementById('category').value.trim(),
+                dueDate: dueDate.value,
+                priority: document.getElementById('priority').value
+            };
+
+            if (!task.title || !task.dueDate) {
+                errorMessage.textContent =
+                    'Title and due date are required.';
+                return;
+            }
+
+            if (task.dueDate < new Date().toLocaleDateString('en-CA')) {
+                errorMessage.textContent =
+                    'Due date cannot be in the past.';
+                return;
+            }
+
+            try {
+                await window.taskAPI.addTask(task);
+                window.close();
+            } catch (error) {
+                errorMessage.textContent = error.message;
+            }
+        });
+
+        document.getElementById('cancelBtn')
+            .addEventListener('click', () => window.close());
+    </script>
+
+</body>
+</html>
